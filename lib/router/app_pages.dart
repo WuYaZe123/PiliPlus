@@ -9,6 +9,7 @@ import 'package:PiliPlus/pages/download/download/view.dart';
 import 'package:PiliPlus/pages/dynamics/view.dart';
 import 'package:PiliPlus/pages/dynamics_create_vote/view.dart';
 import 'package:PiliPlus/pages/dynamics_detail/view.dart';
+import 'package:PiliPlus/pages/dynamics_summary/view.dart';
 import 'package:PiliPlus/pages/dynamics_topic/view.dart';
 import 'package:PiliPlus/pages/dynamics_topic_rcmd/view.dart';
 import 'package:PiliPlus/pages/fan/view.dart';
@@ -98,6 +99,8 @@ class Routes {
     GetPage(name: '/searchResult', page: () => const SearchResultPage()),
     // 动态
     GetPage(name: '/dynamics', page: () => const DynamicsPage()),
+    // 更新汇总
+    GetPage(name: '/dynamicsSummary', page: () => const DynamicsSummaryPage()),
     // 动态详情
     GetPage(name: '/dynamicDetail', page: () => const DynamicDetailPage()),
     // 关注

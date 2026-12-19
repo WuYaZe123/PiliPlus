@@ -51,6 +51,41 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         ),
       );
 
+  Widget _summaryBtn(ColorScheme colorScheme, {bool isRight = true}) => Padding(
+    padding: isRight ? const .only(left: 4) : const .symmetric(horizontal: 4),
+    child: SizedBox.square(
+      dimension: 34,
+      child: IconButton(
+        tooltip: '更新汇总',
+        style: ButtonStyle(
+          padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+          backgroundColor: WidgetStatePropertyAll(
+            colorScheme.secondaryContainer,
+          ),
+        ),
+        onPressed: () => Get.toNamed('/dynamicsSummary'),
+        icon: Icon(
+          Icons.insights_outlined,
+          size: 18,
+          color: colorScheme.onSecondaryContainer,
+        ),
+      ),
+    ),
+  );
+
+  Widget _summaryAndCreateButtons(
+    ColorScheme colorScheme, {
+    bool isRight = true,
+  }) => Row(
+    mainAxisSize: .min,
+    children: isRight
+        ? [_summaryBtn(colorScheme), _createDynamicBtn(colorScheme)]
+        : [
+            _createDynamicBtn(colorScheme, isRight: false),
+            _summaryBtn(colorScheme, isRight: false),
+          ],
+  );
+
   Widget upPanelPart(ColorScheme colorScheme) {
     final isTop = upPanelPosition == .top;
     final needBg = upPanelPosition.index > 2;
@@ -138,7 +173,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             Expanded(child: child),
           ],
         );
-        actions = _createDynamicBtn(colorScheme);
+        actions = _summaryAndCreateButtons(colorScheme);
       case .leftFixed:
         child = Row(
           children: [
@@ -146,7 +181,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             Expanded(child: child),
           ],
         );
-        actions = _createDynamicBtn(colorScheme);
+        actions = _summaryAndCreateButtons(colorScheme);
       case .rightFixed:
         child = Row(
           children: [
@@ -154,14 +189,14 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             upPanelPart(colorScheme),
           ],
         );
-        actions = _createDynamicBtn(colorScheme);
+        actions = _summaryAndCreateButtons(colorScheme);
       case .leftDrawer:
         drawer = upPanelPart(colorScheme);
-        actions = _createDynamicBtn(colorScheme);
+        actions = _summaryAndCreateButtons(colorScheme);
         leading = const DrawerButton();
       case .rightDrawer:
         endDrawer = upPanelPart(colorScheme);
-        leading = _createDynamicBtn(colorScheme, isRight: false);
+        leading = _summaryAndCreateButtons(colorScheme, isRight: false);
         actions = const EndDrawerButton();
     }
 
