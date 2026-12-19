@@ -2,6 +2,7 @@ import 'package:PiliPlus/http/dynamics.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/msg.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
+import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/dynamics_summary/models/summary_data.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange;
@@ -25,15 +26,22 @@ class DynamicsSummaryController extends GetxController {
     SummaryFetcher? fetcher,
     DateTime Function()? now,
     SummaryRemoveDynamic? removeDynamic,
-  }) : _fetcher = fetcher ?? _fetchFollowDynamic,
-       _now = now ?? DateTime.now,
-       _removeDynamic = removeDynamic ?? _removeFollowDynamic {
+    Set<int>? tempBannedList,
+  }) : _now = now ?? DateTime.now,
+       _removeDynamic = removeDynamic ?? _removeFollowDynamic,
+       _tempBannedList =
+           tempBannedList ??
+           (Get.isRegistered<DynamicsController>()
+               ? Get.find<DynamicsController>().tempBannedList
+               : <int>{}) {
+    _fetcher = fetcher ?? _fetchFollowDynamic;
     range = SummaryRange.preset(7, _now());
   }
 
-  final SummaryFetcher _fetcher;
+  late final SummaryFetcher _fetcher;
   final DateTime Function() _now;
   final SummaryRemoveDynamic _removeDynamic;
+  final Set<int> _tempBannedList;
 
   final loadingState = LoadingState<DynamicsUpdateSummary>.loading().obs;
   final selectedDays = 7.obs;
@@ -45,11 +53,10 @@ class DynamicsSummaryController extends GetxController {
 
   DateTime get now => _now();
 
-  static Future<LoadingState<SummaryPage>> _fetchFollowDynamic(
-    String? offset,
-  ) async {
+  Future<LoadingState<SummaryPage>> _fetchFollowDynamic(String? offset) async {
     final result = await DynamicsHttp.followDynamic(
       offset: offset,
+      tempBannedList: _tempBannedList,
       allowRecursion: false,
     );
     return switch (result) {
@@ -84,6 +91,7 @@ class DynamicsSummaryController extends GetxController {
   Future<void> selectCustom(DateTimeRange customRange) {
     selectedDays.value = 0;
     range = SummaryRange.custom(customRange.start, customRange.end);
+    selectedDays.refresh();
     return load();
   }
 
@@ -157,6 +165,7 @@ class DynamicsSummaryController extends GetxController {
     final group = summary.groups[groupIndex];
     if (index < 0 || index >= group.items.length) return;
 
+    _tempBannedList.add(mid);
     group.items.removeAt(index);
     if (group.items.isEmpty) {
       summary.groups.removeAt(groupIndex);

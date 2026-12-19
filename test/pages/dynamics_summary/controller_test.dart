@@ -348,6 +348,20 @@ void main() {
     expect(controller.expandedMids, isNot(contains(1)));
   });
 
+  test('blocking records the UP mid in temporary bans', () async {
+    final tempBannedList = <int>{};
+    final controller = DynamicsSummaryController(
+      fetcher: (_) async => _success(_page([_item('blocked')])),
+      now: () => _now,
+      tempBannedList: tempBannedList,
+    );
+    await controller.load();
+
+    controller.onBlock(1, 0);
+
+    expect(tempBannedList, contains(1));
+  });
+
   test(
     'async deletion relocates its target by dynamic ID after awaiting',
     () async {

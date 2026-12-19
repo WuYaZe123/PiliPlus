@@ -107,4 +107,27 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('consecutive custom ranges refresh the date label', (
+    tester,
+  ) async {
+    final controller = await _pumpPage(
+      tester,
+      (_) async => Success(_emptyPage()),
+    );
+
+    await controller.selectCustom(
+      DateTimeRange(start: DateTime(2026, 12, 1), end: DateTime(2026, 12, 2)),
+    );
+    await tester.pump();
+    expect(find.text('2026-12-01 至 2026-12-02'), findsOneWidget);
+
+    await controller.selectCustom(
+      DateTimeRange(start: DateTime(2026, 12, 3), end: DateTime(2026, 12, 4)),
+    );
+    await tester.pump();
+
+    expect(find.text('2026-12-03 至 2026-12-04'), findsOneWidget);
+    expect(find.text('2026-12-01 至 2026-12-02'), findsNothing);
+  });
 }
